@@ -11,11 +11,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const STORE_DIR = path.join(REPO_ROOT, '.pear-ops-assitant');
+const STORE_DIR = path.join(os.homedir(), '.pear-ops-assitant');
 const API_BASE = 'https://release.katana-api.1m.app';
 const WEB_ORIGIN = 'https://release.pear.us';
 const ENVIRONMENT = 'release';

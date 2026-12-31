@@ -1,0 +1,21 @@
+name: PearOpsCredentialManager
+options:
+  bundleIdPrefix: com.pear
+  deploymentTarget:
+    macOS: "13.0"
+settings:
+  SWIFT_VERSION: "5.0"
+targets:
+  PearOpsCredentialManager:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: Sources/PearOpsCredentialManager
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.pear.ops.credential-manager
+      PRODUCT_NAME: Pear Ops Credential Manager
+      INFOPLIST_KEY_CFBundleDisplayName: Pear Ops Credential Manager
+      INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.business
+      GENERATE_INFOPLIST_FILE: YES
+      CODE_SIGN_STYLE: Automatic

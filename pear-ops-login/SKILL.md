@@ -10,6 +10,20 @@ Run only when the user explicitly invokes `/pear-ops-login`, or when another exp
 
 The bundled runtime is the only component allowed to access `.pear-ops-assitant`. The agent must never read, print, parse, copy, upload, or inspect that directory or any file inside it. Do not use `cat`, `Read`, `grep`, `find`, `security ... -w`, browser storage, cookies, or environment variables to inspect credentials. Invoke the runtime and consume only its redacted status/result output.
 
+## Credential Manager app
+
+The native macOS app is the preferred way to create and switch profiles:
+
+```text
+PearOpsCredentialManager/PearOpsCredentialManager.xcodeproj
+```
+
+Open the app, select `+`, choose `Katana Web` or `Katana Admin`, and enter the work email and password only in the app's `SecureField`. The app supports multiple profiles and marks exactly one profile active. Do not ask the operator to send a password, OTP, access token, refresh token, or ciphertext in chat.
+
+The app stores passwords in the macOS Keychain and encrypted profile/session data plus the encrypted active marker under `~/.pear-ops-assitant`. The agent and Skills must not inspect that directory. The app refreshes a Web session with its refresh token when possible and re-authenticates the active profile when a token is expired. Admin sessions are re-authenticated through the Admin login flow when needed.
+
+For attendee-note tasks, the active profile must be `Katana Web`; do not silently switch accounts or providers. After the operator changes or signs in to a profile, run `/pear-ops-check` again.
+
 ## Runtime and storage
 
 Use this exact local runtime:
@@ -18,16 +32,18 @@ Use this exact local runtime:
 pear-ops-login/scripts/pear-ops-client.mjs
 ```
 
-Invoke it with `node` from the repository root. It reads and writes only these repository-local encrypted files:
+The runtime may use these encrypted compatibility files for the active `Katana Web` profile:
 
 ```text
-.pear-ops-assitant/credentials.enc
-.pear-ops-assitant/session.enc
-.pear-ops-assitant/config.enc
-.pear-ops-assitant/pending-plan.enc
-.pear-ops-assitant/write-authorization.enc
-.pear-ops-assitant/access-check.enc
+~/.pear-ops-assitant/credentials.enc
+~/.pear-ops-assitant/session.enc
+~/.pear-ops-assitant/config.enc
+~/.pear-ops-assitant/pending-plan.enc
+~/.pear-ops-assitant/write-authorization.enc
+~/.pear-ops-assitant/access-check.enc
 ```
+
+The native app's source-of-truth profile database and active marker are also encrypted in that folder. These names are implementation details: never read or print them.
 
 The runtime enforces directory mode `0700`, file mode `0600`, atomic replacement, and AES-256-GCM authenticated encryption. The encryption key is not stored in the repository. It is read from the current macOS Keychain generic-password item:
 

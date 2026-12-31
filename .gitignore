@@ -1,2 +1,4 @@
 .pear-ops-assitant/
 .DS_Store
+.build/
+PearOpsCredentialManager/.build/

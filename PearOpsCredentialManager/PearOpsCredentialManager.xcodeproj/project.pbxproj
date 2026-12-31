@@ -1,0 +1,360 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0E72ABDABB0C9B1E1F990958 /* PearOpsCredentialManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB99D8D479C0679463412474 /* PearOpsCredentialManagerApp.swift */; };
+		1B22F5771F486F5E441E47D7 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DE1F59E9FB3079F1F24BC5 /* ContentView.swift */; };
+		1DF7A3E7715F53A839154A48 /* RuntimeServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE30E2E6C9905CCE24463A05 /* RuntimeServer.swift */; };
+		3885283A29F5B7CE0799C30D /* AuthClients.swift in Sources */ = {isa = PBXBuildFile; fileRef = A903B5826AEF514EA20ABDA2 /* AuthClients.swift */; };
+		8630B41771F7302D74BF360D /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB4C3F5E71CCF50A618E295 /* AppModel.swift */; };
+		9DB00FAF42A2B52B9424F8B7 /* SecureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 863D00C83C73EFDD9C68C230 /* SecureStore.swift */; };
+		A703E026DDFA98BEC688D36B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E307F2466D4F750C751BABF /* Models.swift */; };
+		F0B42FFE64639061B203E72C /* CredentialManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DA75DC64D2580929A922A61 /* CredentialManager.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1E307F2466D4F750C751BABF /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		4DA75DC64D2580929A922A61 /* CredentialManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialManager.swift; sourceTree = "<group>"; };
+		863D00C83C73EFDD9C68C230 /* SecureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStore.swift; sourceTree = "<group>"; };
+		8A68733346456E0BD4AD0CC6 /* PearOpsCredentialManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PearOpsCredentialManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9AB4C3F5E71CCF50A618E295 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A2DE1F59E9FB3079F1F24BC5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A903B5826AEF514EA20ABDA2 /* AuthClients.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClients.swift; sourceTree = "<group>"; };
+		DB99D8D479C0679463412474 /* PearOpsCredentialManagerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PearOpsCredentialManagerApp.swift; sourceTree = "<group>"; };
+		FE30E2E6C9905CCE24463A05 /* RuntimeServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeServer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0F41EE009B74A1659D7294C6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8A68733346456E0BD4AD0CC6 /* PearOpsCredentialManager.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2E6CC32B023E3F9905191F07 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				1E307F2466D4F750C751BABF /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A719737CB6A59522D500682B /* Security */ = {
+			isa = PBXGroup;
+			children = (
+				863D00C83C73EFDD9C68C230 /* SecureStore.swift */,
+			);
+			path = Security;
+			sourceTree = "<group>";
+		};
+		A784FAED1A77711822840FFE /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A2DE1F59E9FB3079F1F24BC5 /* ContentView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		CCD5E031081929FF48AF55A7 /* PearOpsCredentialManager */ = {
+			isa = PBXGroup;
+			children = (
+				9AB4C3F5E71CCF50A618E295 /* AppModel.swift */,
+				DB99D8D479C0679463412474 /* PearOpsCredentialManagerApp.swift */,
+				FE5BBD09EFF249C706D0E612 /* Auth */,
+				2E6CC32B023E3F9905191F07 /* Models */,
+				EC7071C5D150CE2B9BDBDE70 /* Runtime */,
+				A719737CB6A59522D500682B /* Security */,
+				A784FAED1A77711822840FFE /* Views */,
+			);
+			name = PearOpsCredentialManager;
+			path = Sources/PearOpsCredentialManager;
+			sourceTree = "<group>";
+		};
+		E843DFA45DB807A111C6854E = {
+			isa = PBXGroup;
+			children = (
+				CCD5E031081929FF48AF55A7 /* PearOpsCredentialManager */,
+				0F41EE009B74A1659D7294C6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EC7071C5D150CE2B9BDBDE70 /* Runtime */ = {
+			isa = PBXGroup;
+			children = (
+				FE30E2E6C9905CCE24463A05 /* RuntimeServer.swift */,
+			);
+			path = Runtime;
+			sourceTree = "<group>";
+		};
+		FE5BBD09EFF249C706D0E612 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				A903B5826AEF514EA20ABDA2 /* AuthClients.swift */,
+				4DA75DC64D2580929A922A61 /* CredentialManager.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		11D495CADB3D25D668D52B17 /* PearOpsCredentialManager */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8473FD20A318B255C2148885 /* Build configuration list for PBXNativeTarget "PearOpsCredentialManager" */;
+			buildPhases = (
+				2EACA5C74F13C7EC18CF344A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PearOpsCredentialManager;
+			packageProductDependencies = (
+			);
+			productName = PearOpsCredentialManager;
+			productReference = 8A68733346456E0BD4AD0CC6 /* PearOpsCredentialManager.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8ED37F32CEA4783C5FF9DAB3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					11D495CADB3D25D668D52B17 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 03654CABF1CC0C8FDC06465C /* Build configuration list for PBXProject "PearOpsCredentialManager" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E843DFA45DB807A111C6854E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0F41EE009B74A1659D7294C6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				11D495CADB3D25D668D52B17 /* PearOpsCredentialManager */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2EACA5C74F13C7EC18CF344A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8630B41771F7302D74BF360D /* AppModel.swift in Sources */,
+				3885283A29F5B7CE0799C30D /* AuthClients.swift in Sources */,
+				1B22F5771F486F5E441E47D7 /* ContentView.swift in Sources */,
+				F0B42FFE64639061B203E72C /* CredentialManager.swift in Sources */,
+				A703E026DDFA98BEC688D36B /* Models.swift in Sources */,
+				0E72ABDABB0C9B1E1F990958 /* PearOpsCredentialManagerApp.swift in Sources */,
+				1DF7A3E7715F53A839154A48 /* RuntimeServer.swift in Sources */,
+				9DB00FAF42A2B52B9424F8B7 /* SecureStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		ED3F3CBEC26B08BD2DBE654A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		EE662AE7E8D95F5382ED3CF9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F443C12342E18B6D519CAC58 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Pear Ops Credential Manager";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pear.ops.credential-manager";
+				PRODUCT_NAME = "Pear Ops Credential Manager";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		FF1AFF63BD3ADAA9E41F40F6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Pear Ops Credential Manager";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pear.ops.credential-manager";
+				PRODUCT_NAME = "Pear Ops Credential Manager";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		03654CABF1CC0C8FDC06465C /* Build configuration list for PBXProject "PearOpsCredentialManager" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ED3F3CBEC26B08BD2DBE654A /* Debug */,
+				EE662AE7E8D95F5382ED3CF9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8473FD20A318B255C2148885 /* Build configuration list for PBXNativeTarget "PearOpsCredentialManager" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF1AFF63BD3ADAA9E41F40F6 /* Debug */,
+				F443C12342E18B6D519CAC58 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8ED37F32CEA4783C5FF9DAB3 /* Project object */;
+}

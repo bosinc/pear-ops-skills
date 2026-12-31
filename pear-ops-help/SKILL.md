@@ -18,6 +18,21 @@ The agent must never read `.pear-ops-assitant` directly. The login runtime is th
 pear-ops-login/scripts/pear-ops-client.mjs
 ```
 
+## Credential Manager app
+
+Before using `/pear-ops-login`, the operator should open the native **Pear Ops Credential Manager** app from `PearOpsCredentialManager/PearOpsCredentialManager.xcodeproj` (or the signed `.app` build).
+
+In the app:
+
+1. Click `+` and choose `Katana Web` or `Katana Admin`.
+2. Enter the work email and password only in the app's secure password field. Never send a password, OTP, token, or ciphertext in chat.
+3. Finish sign-in. The app saves multiple profiles and makes the selected profile active.
+4. Click another profile to switch accounts. Switching does not delete the other profiles.
+
+Passwords are kept in the macOS Keychain. Profile metadata, encrypted sessions, and the encrypted active-profile marker are stored under `~/.pear-ops-assitant`. The Skills and the operator never need to open that folder. If the app reports an expired token, it obtains a fresh session for the active profile; if reauthentication is needed, use the app's sign-in form again.
+
+For attendee-note work, select a `Katana Web` profile. `Katana Admin` is a separate provider and must not be substituted for a Web account when the target API requires Web permissions.
+
 ## Quick workflow
 
 Show this workflow:
