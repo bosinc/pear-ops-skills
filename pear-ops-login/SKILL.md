@@ -1,12 +1,12 @@
 ---
 name: pear-ops-login
-description: Establish or refresh the Pear Ops API session for the selected Release or Production profile through the bundled local runtime. Invoke only as /pear-ops-login or when an explicitly invoked Pear Ops skill delegates login. Never ask for a password or token in chat.
+description: Establish or refresh the Pear Ops API session for the selected Release or Production profile through the bundled local runtime. Invoke only as /pear-ops-login. Never ask for a password or token in chat.
 disable-model-invocation: true
 ---
 
 # Pear Ops Login
 
-Run only when the user explicitly invokes `/pear-ops-login`, or when another explicitly invoked Pear Ops skill delegates login.
+Run only when the user explicitly invokes `/pear-ops-login`. A parent skill must tell the operator to invoke this skill in a separate turn.
 
 The bundled runtime is the only component allowed to access `.pear-ops-assitant`. The agent must never read, print, parse, copy, upload, or inspect that directory or any file inside it. Do not use `cat`, `Read`, `grep`, `find`, `security ... -w`, browser storage, cookies, or environment variables to inspect credentials. Invoke the runtime and consume only its redacted status/result output.
 

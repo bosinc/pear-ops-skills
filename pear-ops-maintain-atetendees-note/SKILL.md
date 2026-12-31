@@ -24,8 +24,8 @@ Use `node` from the repository root. The runtime emits redacted JSON only. Never
 
 ## Mandatory safety rules
 
-- Start by delegating to `/pear-ops-check`.
-- If `/pear-ops-check` returns `LOGIN_REQUIRED`, delegate to `/pear-ops-login`; after the operator finishes, tell them to run `/pear-ops-check` again. Never continue from an old session or old preview.
+- Start by running the bundled runtime commands described by `/pear-ops-check` directly in the current skill context.
+- If the runtime returns `LOGIN_REQUIRED`, tell the operator to invoke `/pear-ops-login`; after the operator finishes, tell them to run `/pear-ops-check` again. Never continue from an old session or old preview.
 - `READY_TO_READ` permits contact discovery only.
 - Before planning any save, obtain a fresh successful check and the explicit account-use confirmation. This is the `READY_TO_WRITE` gate for the current account and activity.
 - Reading contacts, reading current notes, and reading a specifically requested email source do not require save confirmation.
@@ -41,7 +41,7 @@ Release remains the default and keeps the existing configured activity. Producti
 
 ## Step 1: Access check
 
-Delegate to `/pear-ops-check`. If it succeeds, continue with `READY_TO_READ`. If it does not, stop at the appropriate login, permission, or local-security message.
+Run the `/pear-ops-check` runtime commands directly. If they succeed, continue with `READY_TO_READ`. If they do not, stop at the appropriate login, permission, or local-security message.
 
 Before building a save plan, show the account-use confirmation from `/pear-ops-check` after collecting the target emails, note text, and replacement choice. After the operator replies exactly `已安全保存`, invoke the runtime's `authorize-write` operation with the requested scope as described by `/pear-ops-check`. The runtime keeps its authorization handle internally. Do not ask the operator to provide a password or token. If the operator refuses or the account is not confirmed, do not plan or write.
 
@@ -95,7 +95,7 @@ Interpret safe runtime errors as follows:
 - `CONTACT_SCOPE_INCOMPLETE` → stop and say the contact range could not be confirmed;
 - `WRITE_AUTHORIZATION_REQUIRED` or `ACCOUNT_CONFIRMATION_REQUIRED` or `FRESH_ACCESS_CHECK_REQUIRED` → stop before planning and rerun `/pear-ops-check`, then repeat the account-use confirmation;
 - `PREVIEW_STALE` → say the contact changed after the preview, reread it, and create a new preview;
-- `LOGIN_REQUIRED` → delegate to `/pear-ops-login`, rerun `/pear-ops-check`, reread contacts, and rebuild the plan;
+- `LOGIN_REQUIRED` → tell the operator to invoke `/pear-ops-login`, then rerun `/pear-ops-check`, reread contacts, and rebuild the plan;
 - any other failure → do not write and show only a simple Chinese explanation.
 
 ## Step 4: Show the fixed preview

@@ -112,6 +112,8 @@ final class SkillsViewModel: ObservableObject {
     @Published private(set) var manifest: SkillManifest?
     @Published private(set) var skillNotice: SkillReleaseNotice?
     @Published private(set) var appNotice: AppReleaseNotice?
+    @Published private(set) var remoteAppVersion: String?
+    @Published private(set) var remoteSkillVersion: String?
     @Published private(set) var statuses: [SkillTargetStatus] = []
     @Published var isBusy = false
     @Published var errorMessage: String?
@@ -142,11 +144,14 @@ final class SkillsViewModel: ObservableObject {
             let downloaded = try await repository.downloadSkillRelease()
             bundle = downloaded.0
             manifest = downloaded.0.manifest
+            remoteSkillVersion = downloaded.1.version
             let state = loadState()
             skillNotice = state.skillsVersion == downloaded.1.version ? nil : downloaded.1
             if let app = try? await repository.downloadAppRelease() {
+                remoteAppVersion = app.version
                 self.appNotice = isNewer(app.version, than: currentAppVersion) ? app : nil
             } else {
+                remoteAppVersion = nil
                 self.appNotice = nil
             }
             try reloadStatuses()

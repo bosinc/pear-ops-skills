@@ -26,6 +26,28 @@ struct SkillsView: View {
                 .disabled(viewModel.isBusy || viewModel.manifest == nil)
             }
 
+            if let remoteAppVersion = viewModel.remoteAppVersion,
+               let remoteSkillVersion = viewModel.remoteSkillVersion {
+                GroupBox {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Version status").fontWeight(.semibold)
+                            Text("App \(viewModel.currentAppVersion) · Skills \(remoteSkillVersion) · Remote app \(remoteAppVersion)")
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if viewModel.currentAppVersion == remoteAppVersion {
+                            Label("In sync", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.green)
+                        } else {
+                            Label("Version mismatch", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
+            }
+
             if let notice = viewModel.appNotice {
                 GroupBox {
                     VStack(alignment: .leading, spacing: 6) {

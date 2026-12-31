@@ -1,12 +1,12 @@
 {
-  "version": "1.1.2",
+  "version": "1.1.3",
   "skills": [
     {
       "name": "pear-ops-check",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a87f6aea834bc0b618fe94f1429a453e0c5a9312e2247604c3bffa2fb08e4e1d"
+          "sha256": "57fbe2e35cee9eb559e1629171082597536e7b024b23c73c87ff556dd2b9d1fe"
         }
       ]
     },
@@ -28,7 +28,7 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "903e983277ddfc8da013227b03b3894f03adb05b4fc40143f448a642cb3d4c29"
+          "sha256": "eb6ff21879120461a0d6b48e475adb305e112a2a2001833e505294c6be413114"
         }
       ]
     },
@@ -37,7 +37,7 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "9c896ac140275f6bc83d369d3aa7ab6eda927bc576973021e7e8a662fb00cf39"
+          "sha256": "52d00b0dd0320e79417636a7ddd86f4a7145d09483d32e42c9a0cfe613e7ae3b"
         }
       ]
     }

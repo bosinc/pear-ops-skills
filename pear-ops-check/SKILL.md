@@ -1,12 +1,12 @@
 ---
 name: pear-ops-check
-description: Check Pear Ops login and selected-environment access. Release attendee activity remains supported; Production activity is explicitly fail-closed until separately configured. Invoke only as /pear-ops-check or when an explicitly invoked Pear Ops skill delegates the check. Never read encrypted files directly.
+description: Check Pear Ops login and selected-environment access. Release attendee activity remains supported; Production activity is explicitly fail-closed until separately configured. Invoke only as /pear-ops-check. Never read encrypted files directly.
 disable-model-invocation: true
 ---
 
 # Pear Ops Check
 
-Run only when explicitly invoked as `/pear-ops-check`, or when an already-invoked Pear Ops skill delegates the check.
+Run only when explicitly invoked as `/pear-ops-check`. A parent skill must run the bundled runtime commands directly in the current skill context.
 
 This skill is read-only. It must not add, replace, clear, or otherwise change a note. It must not read `.pear-ops-assitant` directly. The agent must invoke the bundled runtime and consume only its redacted output:
 
@@ -33,7 +33,7 @@ A successful check proves only that the current account can read the configured 
 
 1. Invoke `status` to obtain safe metadata including the current account, provider, environment, and whether a session exists. Treat that synchronized app profile as authoritative; do not ask the operator to select the environment again when it is present.
 2. Invoke `check`. The runtime checks the access-token expiry without printing it. If expired, it attempts the API refresh flow and atomically stores the new session internally. A successful result also creates a short-lived internal access-check record; the agent never sees or copies its identifier.
-3. If the runtime returns `LOGIN_REQUIRED`, delegate to `/pear-ops-login`. After the operator completes login, stop and tell them to run `/pear-ops-check` again. Do not continue from an old preview or old API response.
+3. If the runtime returns `LOGIN_REQUIRED`, tell the operator to invoke `/pear-ops-login`. After the operator completes login, stop and tell them to run `/pear-ops-check` again. Do not continue from an old preview or old API response.
 4. If the runtime returns `PERMISSION_DENIED`, stop. Do not try another account to bypass permission.
 5. If the runtime reports incomplete local security setup, tell the operator to contact the local administrator. Never fall back to plaintext credentials.
 6. If the read succeeds, ask for the explicit account-use confirmation only when a caller is about to create a save preview:
