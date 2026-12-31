@@ -13,12 +13,13 @@ public struct AgentInstallTarget: Identifiable, Equatable {
 
     public static func standard(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [AgentInstallTarget] {
         [
-            AgentInstallTarget(id: "cursor", title: "Cursor / Grok Build", root: home.appendingPathComponent(".cursor/skills")),
+            AgentInstallTarget(id: "cursor", title: "Cursor", root: home.appendingPathComponent(".cursor/skills-cursor")),
+            AgentInstallTarget(id: "grok", title: "Grok Build", root: home.appendingPathComponent(".grok/skills")),
             AgentInstallTarget(id: "claude", title: "Claude Code", root: home.appendingPathComponent(".claude/skills")),
             AgentInstallTarget(id: "codex", title: "Codex", root: home.appendingPathComponent(".codex/skills")),
             AgentInstallTarget(id: "gemini", title: "Gemini CLI", root: home.appendingPathComponent(".gemini/skills")),
             AgentInstallTarget(id: "opencode", title: "OpenCode", root: home.appendingPathComponent(".config/opencode/skills")),
-            AgentInstallTarget(id: "pi", title: "Pi", root: home.appendingPathComponent(".pi/skills"))
+            AgentInstallTarget(id: "pi", title: "Pi", root: home.appendingPathComponent(".pi/agent/skills"))
         ]
     }
 }
@@ -117,6 +118,7 @@ final class SkillsViewModel: ObservableObject {
 
     private let repository: SkillRepositoryClient
     private let installer = SkillInstaller()
+    private let managedRoot: URL
     private let stateURL: URL
     private var bundle: SkillBundle?
 
@@ -125,6 +127,8 @@ final class SkillsViewModel: ObservableObject {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("PearOpsCredentialManager", isDirectory: true)
         self.stateURL = support.appendingPathComponent("release-state.json")
+        self.managedRoot = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".pear-ops-assitant/skills", isDirectory: true)
     }
 
     var currentAppVersion: String {
@@ -167,8 +171,10 @@ final class SkillsViewModel: ObservableObject {
                 return
             }
             for skill in bundle.manifest.skills {
+                let skillBundle = try singleSkillBundle(skill, from: bundle)
+                try installInManagedStore(skillBundle)
                 for target in selectedTargets {
-                    try installer.install(try singleSkillBundle(skill, from: bundle), in: target.root)
+                    try installer.install(skillBundle, in: target.root)
                 }
             }
             saveState(skillsVersion: bundle.manifest.version)
@@ -201,8 +207,10 @@ final class SkillsViewModel: ObservableObject {
                 errorMessage = "没有找到可更新的 Agent Skill 目录。"
                 return
             }
+            let skillBundle = try singleSkillBundle(skill, from: bundle)
+            try installInManagedStore(skillBundle)
             for target in selectedTargets {
-                try installer.install(try singleSkillBundle(skill, from: bundle), in: target.root)
+                try installer.install(skillBundle, in: target.root)
             }
             saveState(skillsVersion: bundle.manifest.version)
             skillNotice = nil
@@ -210,6 +218,23 @@ final class SkillsViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
             try? reloadStatuses()
+        }
+    }
+
+    private func installInManagedStore(_ bundle: SkillBundle) throws {
+        let privateRoot = managedRoot.deletingLastPathComponent()
+        try rejectSymlink(privateRoot)
+        try rejectSymlink(managedRoot)
+        try FileManager.default.createDirectory(at: managedRoot, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: privateRoot.path)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: managedRoot.path)
+        try installer.install(bundle, in: managedRoot)
+    }
+
+    private func rejectSymlink(_ url: URL) throws {
+        if FileManager.default.fileExists(atPath: url.path),
+           (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true {
+            throw SkillUpdateError.symlinkDestination
         }
     }
 
