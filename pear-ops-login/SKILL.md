@@ -22,7 +22,7 @@ Open the app, select `+`, choose `Katana Web` or `Katana Admin`, and enter the w
 
 The app stores passwords in the macOS Keychain and encrypted profile/session data plus the encrypted active marker under `~/.pear-ops-assitant`. The agent and Skills must not inspect that directory. The app refreshes a Web session with its refresh token when possible and re-authenticates the active profile when a token is expired. Admin sessions are re-authenticated through the Admin login flow when needed.
 
-For attendee-note tasks, the active profile must be `Katana Web`; do not silently switch accounts or providers. After the operator changes or signs in to a profile, run `/pear-ops-check` again.
+For attendee-note tasks, use the active profile synchronized by the app, including its provider and environment; do not silently switch accounts or providers. After the operator changes or signs in to a profile, run `/pear-ops-check` again.
 
 ## Runtime and storage
 

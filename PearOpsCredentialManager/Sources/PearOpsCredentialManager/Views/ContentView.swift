@@ -182,5 +182,13 @@ struct CredentialEditorView: View {
         }
         .padding(28)
         .frame(width: 500)
+        .alert("Pear Ops", isPresented: Binding(
+            get: { model.errorMessage != nil },
+            set: { if !$0 { model.errorMessage = nil } }
+        )) {
+            Button("OK") { model.errorMessage = nil }
+        } message: {
+            Text(model.errorMessage ?? "")
+        }
     }
 }

@@ -1,6 +1,9 @@
 import Foundation
 import Security
 import CommonCrypto
+import OSLog
+
+private let authLogger = Logger(subsystem: "com.pear.ops.credential-manager", category: "auth")
 
 struct APIResponse {
     let status: Int
@@ -62,7 +65,9 @@ final class KatanaWebAuthClient {
     func login(email: String, password: String) async throws -> SessionTokens {
         let account = normalizedEmail(email)
         guard account.contains("@") else { throw AuthenticationError.invalidEmail }
+        authLogger.info("Web sign-in started for account domain \(account.split(separator: "@").last.map(String.init) ?? "unknown", privacy: .public)")
         let nonceResponse = try await request(method: "POST", path: "/auth/password-nonce")
+        authLogger.info("Password nonce response status: \(nonceResponse.status, privacy: .public)")
         let nonceValue = nonceResponse.data?.objectValue?["data"]?.objectValue?["nonce"]
             ?? nonceResponse.data?.objectValue?["nonce"]
         guard nonceResponse.status >= 200, nonceResponse.status < 300,
@@ -80,6 +85,13 @@ final class KatanaWebAuthClient {
                 "subdomainVanityUrl": .string("")
             ])
         )
+        let responseObject = response.data?.objectValue
+        let responseCode = responseObject?["code"]?.stringValue ?? responseObject?["code"].flatMap { value -> String? in
+            if case .number(let number) = value { return String(Int(number)) }
+            return nil
+        } ?? "unknown"
+        let responseMessage = responseObject?["message"]?.stringValue ?? "unknown"
+        authLogger.info("Web sign-in response status: \(response.status, privacy: .public), code: \(responseCode, privacy: .public), message: \(responseMessage, privacy: .public)")
         return try parseWebSession(response)
     }
 
@@ -131,16 +143,23 @@ final class KatanaWebAuthClient {
     }
 
     private func parseWebSession(_ response: APIResponse) throws -> SessionTokens {
+        let serverMessage = response.data?.objectValue?["message"]?.stringValue
+            ?? response.data?.objectValue?["error"]?.stringValue
         guard response.status >= 200, response.status < 300,
-              let data = response.data?.objectValue?["data"]?.objectValue ?? response.data?.objectValue,
-              let token = data["token"]?.stringValue,
-              let expiry = TokenExpiry.expiry(of: token) else {
-            if response.status == 401 { throw AuthenticationError.rejected("LOGIN_REQUIRED") }
-            throw AuthenticationError.rejected("Sign-in failed; no session was saved.")
+              let envelope = response.data?.objectValue else {
+            if response.status == 401 { throw AuthenticationError.rejected("登录状态无效，请重新登录。") }
+            if response.status == 403 { throw AuthenticationError.rejected("账号或密码错误，请确认使用的是 Katana Web 账号。") }
+            throw AuthenticationError.rejected(serverMessage ?? "Sign-in failed; no session was saved.")
         }
+        let data = envelope["data"]?.objectValue ?? envelope
+        guard let token = (data["token"] ?? data["accessToken"])?.stringValue,
+              !token.isEmpty else {
+            throw AuthenticationError.rejected(serverMessage ?? "Sign-in failed; no session was saved.")
+        }
+        let expiry = TokenExpiry.expiry(of: token) ?? .distantFuture
         return SessionTokens(
             accessToken: token,
-            refreshToken: data["refreshToken"]?.stringValue,
+            refreshToken: (data["refreshToken"] ?? data["refresh_token"])?.stringValue,
             expiresAt: expiry
         )
     }
@@ -199,13 +218,20 @@ final class KatanaAdminAuthClient {
         ]))
         let (data, response) = try await noRedirectSession.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthenticationError.invalidResponse }
+        let decoded = try? JSONDecoder().decode(JSONValue.self, from: data)
+        let serverMessage = decoded?.objectValue?["message"]?.stringValue
+            ?? decoded?.objectValue?["error"]?.stringValue
         guard http.statusCode >= 200, http.statusCode < 300,
-              let json = try? JSONDecoder().decode(JSONValue.self, from: data),
+              let json = decoded,
               let envelope = json.objectValue,
-              let token = (envelope["data"]?.objectValue?["token"] ?? envelope["token"])?.stringValue,
-              let expiry = TokenExpiry.expiry(of: token) else {
-            throw AuthenticationError.rejected("Admin sign-in failed; no session was saved.")
+              let token = (envelope["data"]?.objectValue?["token"]
+                ?? envelope["data"]?.objectValue?["accessToken"]
+                ?? envelope["token"]
+                ?? envelope["accessToken"])?.stringValue,
+              !token.isEmpty else {
+            throw AuthenticationError.rejected(serverMessage ?? "Admin sign-in failed; no session was saved.")
         }
+        let expiry = TokenExpiry.expiry(of: token) ?? .distantFuture
         return SessionTokens(accessToken: token, refreshToken: nil, expiresAt: expiry)
     }
 

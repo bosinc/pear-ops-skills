@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Security
 
-struct SecureStore {
+final class SecureStore {
     enum StoreError: LocalizedError {
         case keychainUnavailable
         case malformedEnvelope
@@ -22,6 +22,7 @@ struct SecureStore {
     private let fileManager = FileManager.default
     private let service = "pear-ops-assitant.release.encryption-key"
     private let account = NSUserName()
+    private var cachedEncryptionKey: SymmetricKey?
 
     var directory: URL {
         fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".pear-ops-assitant", isDirectory: true)
@@ -54,22 +55,24 @@ struct SecureStore {
 
     func syncLegacyRuntime(active: StoredCredential?, wirePassword: String?) throws {
         invalidateLegacyWorkflowState()
-        guard let active, active.profile.provider == .katanaWeb,
-              let session = active.profile.session,
-              let wirePassword else {
+        guard let active, let session = active.profile.session else {
             try? fileManager.removeItem(at: legacyCredentialsURL)
             try? fileManager.removeItem(at: legacySessionURL)
             return
         }
-        try saveLegacy(.object([
+        var credentialValue: [String: JSONValue] = [
             "environment": .string(active.profile.environment.rawValue),
             "account": .string(active.profile.email),
-            "wirePassword": .string(wirePassword)
-        ]), to: legacyCredentialsURL)
-        // The legacy script only needs an encrypted session; the app remains the source of truth.
+            "provider": .string(active.profile.provider.rawValue)
+        ]
+        if active.profile.provider == .katanaWeb, let wirePassword {
+            credentialValue["wirePassword"] = .string(wirePassword)
+        }
+        try saveLegacy(.object(credentialValue), to: legacyCredentialsURL)
         var sessionValue: [String: JSONValue] = [
             "environment": .string(active.profile.environment.rawValue),
             "account": .string(active.profile.email),
+            "provider": .string(active.profile.provider.rawValue),
             "accessToken": .string(session.accessToken),
             "accessTokenExpiresAt": .number(session.expiresAt.timeIntervalSince1970 * 1000)
         ]
@@ -117,24 +120,8 @@ struct SecureStore {
 
     private func load<T: Decodable>(_ type: T.Type, from url: URL) throws -> T? {
         guard fileManager.fileExists(atPath: url.path) else { return nil }
-        let envelopeData = try Data(contentsOf: url)
-        let envelope = try JSONDecoder().decode(EncryptedEnvelope.self, from: envelopeData)
-        guard envelope.version == 1, envelope.algorithm == "aes-256-gcm",
-              let nonce = Data(base64Encoded: envelope.nonce),
-              let ciphertext = Data(base64Encoded: envelope.ciphertext),
-              let tag = Data(base64Encoded: envelope.tag) else {
-            throw StoreError.malformedEnvelope
-        }
         do {
-            let box = try AES.GCM.SealedBox(
-                nonce: AES.GCM.Nonce(data: nonce),
-                ciphertext: ciphertext,
-                tag: tag
-            )
-            let clear = try AES.GCM.open(box, using: try encryptionKey())
-            return try JSONDecoder().decode(type, from: clear)
-        } catch is CryptoKitError {
-            throw StoreError.authenticationFailed
+            return try JSONDecoder().decode(type, from: Data(contentsOf: url))
         } catch {
             throw StoreError.invalidData
         }
@@ -143,21 +130,13 @@ struct SecureStore {
     private func save<T: Encodable>(_ value: T, to url: URL) throws {
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         try fileManager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
-        let clear = try JSONEncoder().encode(value)
-        let box = try AES.GCM.seal(clear, using: try encryptionKey())
-        let envelope = EncryptedEnvelope(
-            version: 1,
-            algorithm: "aes-256-gcm",
-            nonce: box.nonce.withUnsafeBytes { Data($0) }.base64EncodedString(),
-            ciphertext: box.ciphertext.base64EncodedString(),
-            tag: box.tag.base64EncodedString()
-        )
-        let data = try JSONEncoder().encode(envelope)
+        let data = try JSONEncoder().encode(value)
         let temporary = directory.appendingPathComponent(".\(url.lastPathComponent).\(UUID().uuidString).tmp")
         try data.write(to: temporary, options: .atomic)
         try fileManager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: temporary.path)
         if fileManager.fileExists(atPath: url.path) {
-            _ = try fileManager.replaceItemAt(url, withItemAt: temporary)
+            try fileManager.removeItem(at: url)
+            try fileManager.moveItem(at: temporary, to: url)
         } else {
             try fileManager.moveItem(at: temporary, to: url)
         }
@@ -165,6 +144,7 @@ struct SecureStore {
     }
 
     private func encryptionKey() throws -> SymmetricKey {
+        if let cachedEncryptionKey { return cachedEncryptionKey }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -176,7 +156,9 @@ struct SecureStore {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecSuccess, let data = result as? Data,
            let keyData = Data(base64Encoded: data) ?? (data.count == 32 ? data : nil) {
-            return SymmetricKey(data: keyData)
+            let key = SymmetricKey(data: keyData)
+            cachedEncryptionKey = key
+            return key
         }
         guard status == errSecItemNotFound else { throw StoreError.keychainUnavailable }
         let key = SymmetricKey(size: .bits256)
@@ -191,6 +173,7 @@ struct SecureStore {
         guard SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess else {
             throw StoreError.keychainUnavailable
         }
+        cachedEncryptionKey = key
         return key
     }
 }

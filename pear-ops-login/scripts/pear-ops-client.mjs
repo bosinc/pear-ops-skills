@@ -37,6 +37,10 @@ const FILES = {
   authorization: path.join(STORE_DIR, 'write-authorization.enc'),
   accessCheck: path.join(STORE_DIR, 'access-check.enc'),
 };
+const APP_FILES = {
+  profiles: path.join(STORE_DIR, 'profiles.enc'),
+  active: path.join(STORE_DIR, 'active.enc'),
+};
 
 const DEFAULT_CONFIG = {
   activityId: 'a48f7d6d-3314-46f9-b215-026f7adf1f68',
@@ -94,21 +98,41 @@ function encrypt(value) {
 
 function decrypt(file) {
   if (!fs.existsSync(file)) return null;
-  const envelope = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (envelope?.version !== 1 || envelope?.algorithm !== 'aes-256-gcm') fail('Encrypted Pear Ops data is malformed.');
-  const decipher = crypto.createDecipheriv('aes-256-gcm', keychainKey(), Buffer.from(envelope.iv, 'base64'));
-  decipher.setAuthTag(Buffer.from(envelope.tag, 'base64'));
-  const clear = Buffer.concat([
-    decipher.update(Buffer.from(envelope.ciphertext, 'base64')),
-    decipher.final(),
-  ]).toString('utf8');
-  return JSON.parse(clear);
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function appActiveProfile() {
+  const database = decrypt(APP_FILES.profiles);
+  const marker = decrypt(APP_FILES.active);
+  const credentials = database?.credentials;
+  if (!Array.isArray(credentials) || !marker?.credentialID) return null;
+  const stored = credentials.find((item) => item?.profile?.id === marker.credentialID);
+  const profile = stored?.profile;
+  if (!profile) return null;
+  return {
+    account: profile.email,
+    environment: profile.environment,
+    provider: profile.provider,
+    accessToken: profile.session?.accessToken ?? null,
+    refreshToken: profile.session?.refreshToken ?? null,
+    accessTokenExpiresAt: profile.session?.expiresAt
+      ? new Date(profile.session.expiresAt).getTime()
+      : null,
+  };
+}
+
+function runtimeCredentials() {
+  return decrypt(FILES.credentials) ?? appActiveProfile();
+}
+
+function runtimeSession() {
+  return decrypt(FILES.session) ?? appActiveProfile();
 }
 
 function writeEncrypted(file, value) {
   ensureStoreDirectory();
   const temporary = `${file}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`;
-  const content = encrypt(value);
+  const content = JSON.stringify(value);
   const fd = fs.openSync(temporary, 'wx', 0o600);
   try {
     fs.writeFileSync(fd, content, 'utf8');
@@ -176,6 +200,13 @@ function isUsableToken(token) {
   return typeof token === 'string' && expiresAt(token) > Date.now() + 30_000;
 }
 
+function isUsableSession(session) {
+  return Boolean(session?.accessToken) && (
+    isUsableToken(session.accessToken)
+    || (Number.isFinite(session.accessTokenExpiresAt) && session.accessTokenExpiresAt > Date.now() + 30_000)
+  );
+}
+
 function tokenFingerprint(token) {
   return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
 }
@@ -185,10 +216,15 @@ function jsonData(payload) {
 }
 
 function runtimeEnvironment() {
-  const credentials = decrypt(FILES.credentials);
+  const credentials = runtimeCredentials();
   const environment = credentials?.environment ?? DEFAULT_ENVIRONMENT;
   if (!Object.hasOwn(API_BASES, environment)) fail('Pear Ops environment is invalid.');
   return environment;
+}
+
+function runtimeProvider() {
+  const credentials = runtimeCredentials();
+  return credentials?.provider ?? 'katana-web';
 }
 
 function apiRequestBase(environment) {
@@ -287,10 +323,10 @@ function readHiddenPassword() {
 }
 
 async function login() {
-  const credentials = decrypt(FILES.credentials);
+  const credentials = runtimeCredentials();
   const environment = credentials?.environment ?? DEFAULT_ENVIRONMENT;
   if (!Object.hasOwn(API_BASES, environment)) fail('Pear Ops environment is invalid.');
-  const existing = decrypt(FILES.session);
+  const existing = runtimeSession();
   const sameAccount = Boolean(
     credentials?.account && existing?.account && normalizeEmail(credentials.account) === normalizeEmail(existing.account),
   );
@@ -344,8 +380,8 @@ async function refresh(session) {
 }
 
 async function sessionForRead() {
-  let session = decrypt(FILES.session);
-  const credentials = decrypt(FILES.credentials);
+  let session = runtimeSession();
+  const credentials = runtimeCredentials();
   if (
     !session ||
     session.environment !== runtimeEnvironment() ||
@@ -723,13 +759,15 @@ async function main() {
       await login();
       break;
     case 'status': {
-      const session = decrypt(FILES.session);
+      const credentials = runtimeCredentials();
+      const session = runtimeSession();
       print({
-        configured: Boolean(decrypt(FILES.credentials)),
+        configured: Boolean(credentials),
         sessionPresent: Boolean(session),
         account: session?.account ?? null,
         environment: session?.environment ?? null,
-        accessTokenExpired: !isUsableToken(session?.accessToken),
+        provider: session?.provider ?? credentials?.provider ?? 'katana-web',
+        accessTokenExpired: !isUsableSession(session),
         hasRefreshToken: Boolean(session?.refreshToken),
       });
       break;

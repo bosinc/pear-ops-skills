@@ -1,5 +1,8 @@
 import Combine
 import Foundation
+import OSLog
+
+private let appLogger = Logger(subsystem: "com.pear.ops.credential-manager", category: "app")
 
 @MainActor
 final class AppModel: ObservableObject {
@@ -65,6 +68,7 @@ final class AppModel: ObservableObject {
             reload()
             showingNewCredential = false
         } catch {
+            appLogger.error("Credential save failed: \(error.localizedDescription, privacy: .public)")
             errorMessage = Self.safeError(error)
         }
     }
@@ -85,7 +89,10 @@ final class AppModel: ObservableObject {
 
     static func safeError(_ error: Error) -> String {
         if let auth = error as? AuthenticationError, let message = auth.errorDescription { return message }
-        return "操作未完成，请检查网络或重新登录。"
+        if let localized = error as? LocalizedError, let message = localized.errorDescription, !message.isEmpty {
+            return "保存失败：\(message)"
+        }
+        return "操作未完成，请检查网络、账号密码或重新登录。"
     }
 
     static func safeAPIError(_ response: APIResponse) -> String {

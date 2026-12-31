@@ -16,6 +16,24 @@ final class CredentialManager {
         try store.loadActiveMarker().credentialID
     }
 
+    func syncActiveProfile() throws {
+        guard let id = try activeProfileID() else {
+            store.removeLegacyRuntimeFiles()
+            return
+        }
+        let database = try store.loadDatabase()
+        guard let active = database.credentials.first(where: { $0.profile.id == id }) else {
+            throw AuthenticationError.noActiveCredential
+        }
+        let password = try passwordStore.load(account: active.passwordKeychainAccount)
+        try store.syncLegacyRuntime(
+            active: active,
+            wirePassword: active.profile.provider == .katanaWeb
+                ? KatanaWebAuthClient.mixedCaseMD5(password)
+                : nil
+        )
+    }
+
     func createProfile(
         displayName: String,
         provider: CredentialProvider,
@@ -82,8 +100,14 @@ final class CredentialManager {
             throw AuthenticationError.noActiveCredential
         }
         if let id, let active = database.credentials.first(where: { $0.profile.id == id }) {
-            let password = try passwordStore.load(account: active.passwordKeychainAccount)
-            try store.syncLegacyRuntime(active: active, wirePassword: KatanaWebAuthClient.mixedCaseMD5(password))
+            let wirePassword: String?
+            if active.profile.provider == .katanaWeb {
+                let password = try passwordStore.load(account: active.passwordKeychainAccount)
+                wirePassword = KatanaWebAuthClient.mixedCaseMD5(password)
+            } else {
+                wirePassword = nil
+            }
+            try store.syncLegacyRuntime(active: active, wirePassword: wirePassword)
         } else {
             store.removeLegacyRuntimeFiles()
         }

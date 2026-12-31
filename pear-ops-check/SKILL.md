@@ -31,7 +31,7 @@ A successful check proves only that the current account can read the configured 
 
 ## Workflow
 
-1. Invoke `status` only to obtain safe metadata such as the current account and whether a session exists.
+1. Invoke `status` to obtain safe metadata including the current account, provider, environment, and whether a session exists. Treat that synchronized app profile as authoritative; do not ask the operator to select the environment again when it is present.
 2. Invoke `check`. The runtime checks the access-token expiry without printing it. If expired, it attempts the API refresh flow and atomically stores the new session internally. A successful result also creates a short-lived internal access-check record; the agent never sees or copies its identifier.
 3. If the runtime returns `LOGIN_REQUIRED`, delegate to `/pear-ops-login`. After the operator completes login, stop and tell them to run `/pear-ops-check` again. Do not continue from an old preview or old API response.
 4. If the runtime returns `PERMISSION_DENIED`, stop. Do not try another account to bypass permission.
