@@ -17,7 +17,7 @@ The agent must never read, print, parse, copy, upload, attach, or inspect `.pear
 All API authentication, encrypted-file access, activity configuration, contact lookup, internal-ID selection, writing, and post-write verification are performed by this runtime only:
 
 ```text
-.cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs
+pear-ops-login/scripts/pear-ops-client.mjs
 ```
 
 Use `node` from the repository root. The runtime emits redacted JSON only. Never show its internal activity ID, order IDs, guest IDs, request bodies, token values, response bodies, or API errors to the operator.
@@ -71,7 +71,7 @@ Use the runtime's `plan-note` operation. Supply JSON through process stdin, not 
 Invoke:
 
 ```bash
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs plan-note
+node pear-ops-login/scripts/pear-ops-client.mjs plan-note
 ```
 
 The runtime internally:
@@ -143,7 +143,7 @@ After exact confirmation, pass both values through process stdin:
 Invoke:
 
 ```bash
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs write-note
+node pear-ops-login/scripts/pear-ops-client.mjs write-note
 ```
 
 The runtime sends the appropriate customer payload (`orderIds` plus `note`) or guest payload (`guestId` plus `note`) internally. It enforces the exact `确认写入` value, the account authorization, a short plan lifetime, and a single-use lock. It rereads every target after confirmation and before the first mutation; if the current note, target type, exact customer order-ID group, or guest ID changed since the preview, it consumes the plan and returns a stale-preview result instead of overwriting newer data. It performs no automatic retry and clears the pending plan only after every target verifies successfully.

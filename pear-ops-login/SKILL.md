@@ -15,7 +15,7 @@ The bundled runtime is the only component allowed to access `.pear-ops-assitant`
 Use this exact local runtime:
 
 ```text
-.cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs
+pear-ops-login/scripts/pear-ops-client.mjs
 ```
 
 Invoke it with `node` from the repository root. It reads and writes only these repository-local encrypted files:
@@ -66,7 +66,7 @@ Do not invent another password transformation, use a captured token, or paste ci
 Run:
 
 ```bash
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs status
+node pear-ops-login/scripts/pear-ops-client.mjs status
 ```
 
 The output contains only safe metadata: whether encrypted credentials/session exist, the active account, environment, expiry state, and whether a refresh token exists. Never show raw output fields that contain more personal data than the operator needs.
@@ -89,7 +89,7 @@ After the operator provides the email, pass only that non-secret identifier thro
 Invoke:
 
 ```bash
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs setup-credentials
+node pear-ops-login/scripts/pear-ops-client.mjs setup-credentials
 ```
 
 The runtime opens a local hidden-password dialog. Do not ask the operator to paste the password in chat, and do not put it in the command, shell history, a temporary file, or an environment variable. If a different account is configured, the runtime invalidates the old session, access-check, authorization, and pending-plan state before the new login. If the dialog is cancelled, do not retry repeatedly; tell the operator to invoke `/pear-ops-login` again.
@@ -99,7 +99,7 @@ The runtime opens a local hidden-password dialog. Do not ask the operator to pas
 Run:
 
 ```bash
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs login
+node pear-ops-login/scripts/pear-ops-client.mjs login
 ```
 
 The runtime does the following internally:

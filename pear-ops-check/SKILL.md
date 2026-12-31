@@ -11,8 +11,8 @@ Run only when explicitly invoked as `/pear-ops-check`, or when an already-invoke
 This skill is read-only. It must not add, replace, clear, or otherwise change a note. It must not read `.pear-ops-assitant` directly. The agent must invoke the bundled runtime and consume only its redacted output:
 
 ```bash
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs status
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs check
+node pear-ops-login/scripts/pear-ops-client.mjs status
+node pear-ops-login/scripts/pear-ops-client.mjs check
 ```
 
 Never use `Read`, `cat`, `grep`, `find`, `security ... -w`, shell expansion, browser storage, or cookies to inspect `.pear-ops-assitant`. The runtime alone decrypts `session.enc` and `config.enc`, refreshes an expired token when possible, and sends the read-only attendee request.
@@ -59,7 +59,7 @@ Only a fresh successful check plus the exact account-use confirmation gives the 
 ```
 
 ```bash
-node .cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs authorize-write
+node pear-ops-login/scripts/pear-ops-client.mjs authorize-write
 ```
 
 Keep no internal handle from the runtime. The runtime stores the authorization internally and requires the same requested scope in `plan-note`; never show internal state to the operator. Bind that state to the current account, configured activity, and requested contact scope. It expires when the account, activity, target, note, or replacement choice changes, or when the conversation is no longer immediately before the write.

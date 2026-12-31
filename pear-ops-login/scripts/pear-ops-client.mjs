@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const STORE_DIR = path.join(REPO_ROOT, '.pear-ops-assitant');
 const API_BASE = 'https://release.katana-api.1m.app';
 const WEB_ORIGIN = 'https://release.pear.us';

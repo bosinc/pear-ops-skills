@@ -15,7 +15,7 @@ These instructions are for the agent. All operator-facing messages must be simpl
 The agent must never read `.pear-ops-assitant` directly. The login runtime is the only component allowed to access it:
 
 ```text
-.cursor/skills/pear-ops-login/scripts/pear-ops-client.mjs
+pear-ops-login/scripts/pear-ops-client.mjs
 ```
 
 ## Quick workflow
