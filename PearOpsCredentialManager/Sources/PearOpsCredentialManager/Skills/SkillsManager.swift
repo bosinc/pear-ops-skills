@@ -124,6 +124,10 @@ final class SkillsViewModel: ObservableObject {
     private let stateURL: URL
     private var bundle: SkillBundle?
 
+    var availableTargets: [AgentInstallTarget] {
+        targets.filter(\.exists)
+    }
+
     init(repository: SkillRepositoryClient = SkillRepositoryClient()) {
         self.repository = repository
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

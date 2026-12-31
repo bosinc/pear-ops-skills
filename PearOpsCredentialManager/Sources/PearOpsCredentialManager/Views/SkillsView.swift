@@ -5,6 +5,7 @@ struct SkillsView: View {
     @State private var showUpdateConfirmation = false
     @State private var showAddTarget = false
     @State private var pendingUpdate: (() async -> Void)?
+    @State private var selectedAgentID: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -73,17 +74,34 @@ struct SkillsView: View {
                 }
             }
 
-            List {
-                Section("Agent locations") {
-                    ForEach(viewModel.targets) { target in
-                        AgentTargetRow(target: target, statuses: viewModel.statuses.filter { $0.target.id == target.id }) { skill in
-                            pendingUpdate = { await viewModel.update(target: target, skillName: skill) }
-                            showUpdateConfirmation = true
+            if viewModel.availableTargets.isEmpty {
+                ContentUnavailableView {
+                    Label("No agents found", systemImage: "person.2.slash")
+                } description: {
+                    Text("Only agents with a local Skills folder are shown here.")
+                } actions: {
+                    Button("Add agent location") { showAddTarget = true }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                TabView(selection: $selectedAgentID) {
+                    ForEach(viewModel.availableTargets) { target in
+                        List {
+                            AgentTargetRow(
+                                target: target,
+                                statuses: viewModel.statuses.filter { $0.target.id == target.id }
+                            ) { skill in
+                                pendingUpdate = { await viewModel.update(target: target, skillName: skill) }
+                                showUpdateConfirmation = true
+                            }
                         }
+                        .listStyle(.inset)
+                        .tabItem { Label(target.title, systemImage: "person.crop.circle") }
+                        .tag(Optional(target.id))
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .listStyle(.inset)
 
             HStack {
                 Text("Runtime files and local cache files are preserved. Local edits are never overwritten automatically.")
@@ -94,7 +112,13 @@ struct SkillsView: View {
             }
         }
         .padding(20)
-        .task { await viewModel.refresh() }
+        .task {
+            await viewModel.refresh()
+            selectFirstAvailableAgentIfNeeded()
+        }
+        .onChange(of: viewModel.availableTargets.map(\.id)) { _, _ in
+            selectFirstAvailableAgentIfNeeded()
+        }
         .alert("Confirm Skill update", isPresented: $showUpdateConfirmation) {
             Button("Cancel", role: .cancel) { pendingUpdate = nil }
             Button("Update") {
@@ -115,6 +139,16 @@ struct SkillsView: View {
             Button("OK") { viewModel.errorMessage = nil }
         } message: {
             Text(viewModel.errorMessage ?? "")
+        }
+    }
+
+    private func selectFirstAvailableAgentIfNeeded() {
+        guard let firstID = viewModel.availableTargets.first?.id else {
+            selectedAgentID = nil
+            return
+        }
+        if selectedAgentID == nil || !viewModel.availableTargets.contains(where: { $0.id == selectedAgentID }) {
+            selectedAgentID = firstID
         }
     }
 }
