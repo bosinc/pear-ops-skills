@@ -75,11 +75,14 @@ struct SkillsView: View {
             }
 
             if viewModel.availableTargets.isEmpty {
-                ContentUnavailableView {
-                    Label("No agents found", systemImage: "person.2.slash")
-                } description: {
+                VStack(spacing: 10) {
+                    Image(systemName: "person.2.slash")
+                        .font(.system(size: 30))
+                        .foregroundStyle(.secondary)
+                    Text("No agents found")
+                        .font(.headline)
                     Text("Only agents with a local Skills folder are shown here.")
-                } actions: {
+                        .foregroundStyle(.secondary)
                     Button("Add agent location") { showAddTarget = true }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -116,7 +119,7 @@ struct SkillsView: View {
             await viewModel.refresh()
             selectFirstAvailableAgentIfNeeded()
         }
-        .onChange(of: viewModel.availableTargets.map(\.id)) { _, _ in
+        .onChange(of: viewModel.availableTargets.map(\.id)) { _ in
             selectFirstAvailableAgentIfNeeded()
         }
         .alert("Confirm Skill update", isPresented: $showUpdateConfirmation) {
