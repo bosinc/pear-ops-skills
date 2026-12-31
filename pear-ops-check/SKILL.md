@@ -1,6 +1,6 @@
 ---
 name: pear-ops-check
-description: Check Pear Ops release API login, activity access, and whether the operator may enter a note-save preview. Invoke only as /pear-ops-check or when an explicitly invoked Pear Ops skill delegates the check. Never read encrypted files directly.
+description: Check Pear Ops login and selected-environment access. Release attendee activity remains supported; Production activity is explicitly fail-closed until separately configured. Invoke only as /pear-ops-check or when an explicitly invoked Pear Ops skill delegates the check. Never read encrypted files directly.
 disable-model-invocation: true
 ---
 
@@ -27,7 +27,7 @@ Map runtime results to these internal states:
 - missing/invalid encrypted store or Keychain key → `LOGIN_REQUIRED` or `LOCAL_SECURITY_SETUP_REQUIRED`;
 - successful account/session but no operator confirmation for the intended write → `ACCOUNT_UNCONFIRMED`.
 
-A `READY_TO_READ` result proves only that the current account can read the configured release activity contacts. It does not itself authorize a write.
+A successful check proves only that the current account can read the configured activity in the selected environment. Production has no supported attendee activity configuration yet and must return a safe failure without an API activity request. It does not itself authorize a write.
 
 ## Workflow
 

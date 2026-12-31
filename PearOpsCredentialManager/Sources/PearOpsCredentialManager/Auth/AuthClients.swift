@@ -7,6 +7,23 @@ struct APIResponse {
     let data: JSONValue?
 }
 
+private let noRedirectSession: URLSession = {
+    URLSession(configuration: .ephemeral, delegate: RejectRedirects(), delegateQueue: nil)
+}()
+
+private final class RejectRedirects: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        // Never forward credentials or bearer tokens to a redirected origin.
+        completionHandler(nil)
+    }
+}
+
 enum AuthenticationError: LocalizedError {
     case invalidEmail
     case invalidResponse
@@ -15,6 +32,7 @@ enum AuthenticationError: LocalizedError {
     case unsupportedRoute
     case confirmationRequired
     case noActiveCredential
+    case productionActivityUnsupported
 
     var errorDescription: String? {
         switch self {
@@ -25,16 +43,21 @@ enum AuthenticationError: LocalizedError {
         case .unsupportedRoute: return "This local runtime route is not allowed."
         case .confirmationRequired: return "CONFIRMATION_REQUIRED"
         case .noActiveCredential: return "No active credential is configured."
+        case .productionActivityUnsupported:
+            return "Production attendee activity is not configured; no activity request was sent."
         }
     }
 }
 
 final class KatanaWebAuthClient {
     private let baseURL: URL
-    private let webOrigin = "https://release.pear.us"
+    private let webOrigin: String
     private let publicKeyBase64 = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzsI6G8+T++RJ+4sg7L3Vo0V6xED4UfK9QgaqwYJQXCFcmcn/Gpp0EcsTq3VX9JQmxz2fFnSzkfslDIz8BK23CzALIa7TW+n/7BSvpIyCjRc4NnpTz2UIe5AhNxLyE7d7rvzC8t8ttBcgMSMPLPW7xTImWq8XDTabar4KqLh75nmR+LZU9fmUZZq9+x9He8pqUJpfxOQxstmksPPm1+BlH7LTm6mHcvsk57VZ2KheLIRF/bsQb6iancRWt88NDRAnQY9wi67ZYj0aC+W0C8Z2O5frBO8BpIM0gcoGaiFRa7+6uoV6XlG8sTml4KL/6N1NfjI+6l2i3bHewUlP4i6niQIDAQAB"
 
-    init(baseURL: URL) { self.baseURL = baseURL }
+    init(baseURL: URL, webOrigin: String? = nil) {
+        self.baseURL = baseURL
+        self.webOrigin = webOrigin ?? (baseURL.host == "katana-api.1m.app" ? "https://pear.us" : "https://release.pear.us")
+    }
 
     func login(email: String, password: String) async throws -> SessionTokens {
         let account = normalizedEmail(email)
@@ -101,7 +124,7 @@ final class KatanaWebAuthClient {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONEncoder().encode(body)
         }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await noRedirectSession.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthenticationError.invalidResponse }
         let decoded = try? JSONDecoder().decode(JSONValue.self, from: data)
         return APIResponse(status: http.statusCode, data: decoded)
@@ -174,7 +197,7 @@ final class KatanaAdminAuthClient {
             "email": .string(account),
             "password": .string(password)
         ]))
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await noRedirectSession.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthenticationError.invalidResponse }
         guard http.statusCode >= 200, http.statusCode < 300,
               let json = try? JSONDecoder().decode(JSONValue.self, from: data),
@@ -204,7 +227,7 @@ final class KatanaAdminAuthClient {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONEncoder().encode(body)
         }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await noRedirectSession.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw AuthenticationError.invalidResponse }
         return APIResponse(status: http.statusCode, data: try? JSONDecoder().decode(JSONValue.self, from: data))
     }

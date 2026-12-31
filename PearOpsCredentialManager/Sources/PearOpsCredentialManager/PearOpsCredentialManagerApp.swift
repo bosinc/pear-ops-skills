@@ -6,9 +6,14 @@ struct PearOpsCredentialManagerApp: App {
 
     var body: some Scene {
         WindowGroup("Pear Ops Credential Manager") {
-            ContentView()
-                .environmentObject(model)
-                .frame(minWidth: 760, minHeight: 460)
+            TabView {
+                ContentView()
+                    .tabItem { Label("Credentials", systemImage: "key.fill") }
+                SkillsView()
+                    .tabItem { Label("Skills", systemImage: "square.stack.3d.up.fill") }
+            }
+            .environmentObject(model)
+            .frame(minWidth: 860, minHeight: 560)
         }
         .windowResizability(.contentSize)
         .commands {

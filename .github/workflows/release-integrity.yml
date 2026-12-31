@@ -1,0 +1,28 @@
+name: Release integrity
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify manifest and release versioning
+        shell: bash
+        run: |
+          set -euo pipefail
+          node release-tools/manifest.mjs check
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          node release-tools/manifest.mjs verify-push --base "$base"

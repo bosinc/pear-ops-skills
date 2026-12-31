@@ -16,21 +16,41 @@ public enum CredentialProvider: String, Codable, CaseIterable, Identifiable {
 
 public enum AppEnvironment: String, Codable, CaseIterable, Identifiable {
     case release
+    case production
 
     public var id: String { rawValue }
 
-    public var title: String { rawValue.capitalized }
+    public var title: String {
+        switch self {
+        case .release: return "Release"
+        case .production: return "Production"
+        }
+    }
 
+    /// These are fixed HTTPS origins, not user-editable endpoints.
     public var apiBaseURL: URL {
         switch self {
         case .release: return URL(string: "https://release.katana-api.1m.app")!
+        case .production: return URL(string: "https://katana-api.1m.app")!
         }
     }
 
     public var adminBaseURL: URL {
         switch self {
         case .release: return URL(string: "https://release.admin.katana-api.1m.app")!
+        case .production: return URL(string: "https://admin.katana-api.1m.app")!
         }
+    }
+
+    public var webOrigin: String {
+        switch self {
+        case .release: return "https://release.pear.us"
+        case .production: return "https://pear.us"
+        }
+    }
+
+    public var supportsAttendeeActivity: Bool {
+        self == .release
     }
 }
 

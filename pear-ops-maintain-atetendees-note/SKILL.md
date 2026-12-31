@@ -1,6 +1,6 @@
 ---
 name: pear-ops-maintain-atetendees-note
-description: Maintain release activity attendee notes through the bundled Pear Ops API runtime. Match exact emails, build a read-only preview, require the exact Chinese confirmation before saving, and verify every save. Invoke only as /pear-ops-maintain-atetendees-note; never read encrypted files directly.
+description: Maintain attendee notes through the bundled Pear Ops API runtime in the selected environment. Release activity is supported; Production fails closed until separately validated activity configuration exists. Match exact emails, build a read-only preview, require the exact Chinese confirmation before saving, and verify every save. Invoke only as /pear-ops-maintain-atetendees-note; never read encrypted files directly.
 disable-model-invocation: true
 ---
 
@@ -35,9 +35,9 @@ Use `node` from the repository root. The runtime emits redacted JSON only. Never
 - Match only normalized exact email addresses. Never guess by name, company, domain, partial email, or similar spelling.
 - Do not send, forward, or reply to email. Do not edit contact profiles, orders, activities, or event settings.
 
-## Default activity
+### Activity by environment
 
-The runtime initializes encrypted activity configuration for the configured release attendee activity when needed. The current setup is the release activity supplied for this Ops workflow. Do not hardcode or expose internal activity or product IDs in an operator message. If the operator wants another activity, do not guess its products. A local administrator must run the runtime's `configure-activity` operation with the validated activity UUID and complete product-ID set, then the agent must rerun `/pear-ops-check`.
+Release remains the default and keeps the existing configured activity. Production uses separate fixed HTTPS origins, but attendee activity configuration is not currently supported there; stop with a safe fail-closed result rather than reusing Release IDs or default activity settings.
 
 ## Step 1: Access check
 

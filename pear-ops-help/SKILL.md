@@ -1,6 +1,6 @@
 ---
 name: pear-ops-help
-description: Explain the Pear Ops API workflow for checking login, signing in securely, and maintaining activity attendee notes. Invoke only when the user explicitly types /pear-ops-help. Agent instructions are in English; operator-facing messages must be simple Chinese.
+description: Explain the Pear Ops API workflow for checking login, signing in securely, and maintaining activity attendee notes in the selected environment. Release activity remains supported; Production activity is fail-closed until separately configured. Invoke only when the user explicitly types /pear-ops-help. This skill is informational only; it must not call the API, read encrypted files, sign in, read contacts, create a plan, or write notes. Agent instructions are in English; operator-facing messages must be simple Chinese.
 disable-model-invocation: true
 ---
 
@@ -22,8 +22,7 @@ pear-ops-login/scripts/pear-ops-client.mjs
 
 Before using `/pear-ops-login`, the operator should open the native **Pear Ops Credential Manager** app from `PearOpsCredentialManager/PearOpsCredentialManager.xcodeproj` (or the signed `.app` build).
 
-In the app:
-
+The native app supports separate Release and Production profiles. Release is the default. Production uses fixed HTTPS origins without the `release.` prefix, but attendee activity operations must fail closed until a separately validated Production activity is configured.
 1. Click `+` and choose `Katana Web` or `Katana Admin`.
 2. Enter the work email and password only in the app's secure password field. Never send a password, OTP, token, or ciphertext in chat.
 3. Finish sign-in. The app saves multiple profiles and makes the selected profile active.
@@ -53,7 +52,7 @@ Explain that each command must be typed explicitly. `/pear-ops-help` itself does
 
 ### `/pear-ops-check`
 
-Read-only API access check. It invokes the local runtime, which reads the encrypted session and activity configuration internally, refreshes an expired token when possible, and checks whether the current work account can read the activity contacts.
+Read-only API access check for the selected environment. It invokes the local runtime, which reads encrypted session and environment-specific activity configuration internally. Production activity is fail-closed when unsupported.
 
 Tell the operator only:
 

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_ref" in
+    delete) continue ;;
+  esac
+  case "$local_sha" in
+    0000000000000000000000000000000000000000) continue ;;
+  esac
+  node release-tools/manifest.mjs verify-push --base "$remote_sha"
+done

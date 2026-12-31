@@ -27,7 +27,10 @@ final class CredentialManager {
         let session: SessionTokens
         switch provider {
         case .katanaWeb:
-            session = try await KatanaWebAuthClient(baseURL: environment.apiBaseURL).login(email: normalizedEmail, password: password)
+            session = try await KatanaWebAuthClient(
+                baseURL: environment.apiBaseURL,
+                webOrigin: environment.webOrigin
+            ).login(email: normalizedEmail, password: password)
         case .katanaAdmin:
             session = try await KatanaAdminAuthClient(baseURL: environment.adminBaseURL).login(email: normalizedEmail, password: password)
         }
@@ -78,13 +81,15 @@ final class CredentialManager {
         if let id, !database.credentials.contains(where: { $0.profile.id == id }) {
             throw AuthenticationError.noActiveCredential
         }
-        try store.saveActiveMarker(ActiveCredentialMarker(credentialID: id, changedAt: .now))
         if let id, let active = database.credentials.first(where: { $0.profile.id == id }) {
             let password = try passwordStore.load(account: active.passwordKeychainAccount)
             try store.syncLegacyRuntime(active: active, wirePassword: KatanaWebAuthClient.mixedCaseMD5(password))
         } else {
             store.removeLegacyRuntimeFiles()
         }
+        // The marker is committed last so the selected profile and runtime environment
+        // cannot diverge if secure-store synchronization fails.
+        try store.saveActiveMarker(ActiveCredentialMarker(credentialID: id, changedAt: .now))
     }
 
     func request(_ request: RuntimeRequest) async throws -> APIResponse {
@@ -118,6 +123,9 @@ final class CredentialManager {
             throw AuthenticationError.noActiveCredential
         }
         var stored = database.credentials[index]
+        if (isAttendeeRead || isNoteWrite) && !stored.profile.environment.supportsAttendeeActivity {
+            throw AuthenticationError.productionActivityUnsupported
+        }
         var session = stored.profile.session
         guard var validSession = session else { throw AuthenticationError.sessionExpired }
         if !validSession.isUsable {
@@ -126,16 +134,25 @@ final class CredentialManager {
             case .katanaWeb:
                 if let refreshToken = validSession.refreshToken {
                     do {
-                        validSession = try await KatanaWebAuthClient(baseURL: stored.profile.environment.apiBaseURL).refresh(
+                        validSession = try await KatanaWebAuthClient(
+                            baseURL: stored.profile.environment.apiBaseURL,
+                            webOrigin: stored.profile.environment.webOrigin
+                        ).refresh(
                             SessionTokens(accessToken: validSession.accessToken, refreshToken: refreshToken, expiresAt: validSession.expiresAt)
                         )
                     } catch {
-                        validSession = try await KatanaWebAuthClient(baseURL: stored.profile.environment.apiBaseURL).login(
+                        validSession = try await KatanaWebAuthClient(
+                            baseURL: stored.profile.environment.apiBaseURL,
+                            webOrigin: stored.profile.environment.webOrigin
+                        ).login(
                             email: stored.profile.email, password: password
                         )
                     }
                 } else {
-                    validSession = try await KatanaWebAuthClient(baseURL: stored.profile.environment.apiBaseURL).login(
+                    validSession = try await KatanaWebAuthClient(
+                        baseURL: stored.profile.environment.apiBaseURL,
+                        webOrigin: stored.profile.environment.webOrigin
+                    ).login(
                         email: stored.profile.email, password: password
                     )
                 }
@@ -156,7 +173,10 @@ final class CredentialManager {
         let response: APIResponse
         switch stored.profile.provider {
         case .katanaWeb:
-            response = try await KatanaWebAuthClient(baseURL: stored.profile.environment.apiBaseURL).request(
+            response = try await KatanaWebAuthClient(
+                baseURL: stored.profile.environment.apiBaseURL,
+                webOrigin: stored.profile.environment.webOrigin
+            ).request(
                 method: method, path: request.path, token: session!.accessToken, body: request.body
             )
         case .katanaAdmin:

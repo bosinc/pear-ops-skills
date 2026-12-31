@@ -1,6 +1,6 @@
 ---
 name: pear-ops-login
-description: Establish or refresh the Pear Ops release API session through the bundled local runtime. Invoke only as /pear-ops-login or when an explicitly invoked Pear Ops skill delegates login. Never ask for a password or token in chat.
+description: Establish or refresh the Pear Ops API session for the selected Release or Production profile through the bundled local runtime. Invoke only as /pear-ops-login or when an explicitly invoked Pear Ops skill delegates login. Never ask for a password or token in chat.
 disable-model-invocation: true
 ---
 
@@ -59,13 +59,9 @@ The runtime stores only the mixed-case MD5 wire credential needed by the release
 
 ## Release API contract
 
-The runtime is release-only:
+The runtime supports the selected profile environment. Release is the default. Production uses the fixed HTTPS origins without the `release.` prefix; it must never reuse Release activity configuration or the Release default activity.
 
-```text
-https://release.katana-api.1m.app
-```
-
-The password flow follows `src/auth/docs/password-login-rsa.md` and the approved `katana-api-test` Web login script:
+For attendee checks and note maintenance, Production is intentionally fail-closed until a separately validated Production activity configuration is added. Never copy the Release activity or product IDs into Production. Existing Release workflows remain supported.
 
 1. Preprocess the raw password as the existing mixed-case MD5 wire value.
 2. Request a bodyless `POST /auth/password-nonce`.

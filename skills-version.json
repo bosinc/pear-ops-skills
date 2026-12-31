@@ -1,0 +1,45 @@
+{
+  "version": "1.1.1",
+  "skills": [
+    {
+      "name": "pear-ops-check",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "4231e0b172dbe671e18f9e7e90e7dc1b4e7a6d26c5c1a98c95d98d079990c5d2"
+        }
+      ]
+    },
+    {
+      "name": "pear-ops-help",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "3598134c6b12766f44c1712c52b83e141ab38065bbe583b56d260e778d35f8af"
+        }
+      ]
+    },
+    {
+      "name": "pear-ops-login",
+      "files": [
+        {
+          "path": "scripts/pear-ops-client.mjs",
+          "sha256": "60daa8d22f0dd7e790b732fa8a9e9e9714fea78965a6ccd59b19180026d9d971"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "9124c7cc8106efcbc9f29e3c7351cd98920e66534d6b018394e8a5dfa0d7adf5"
+        }
+      ]
+    },
+    {
+      "name": "pear-ops-maintain-atetendees-note",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "9c896ac140275f6bc83d369d3aa7ab6eda927bc576973021e7e8a662fb00cf39"
+        }
+      ]
+    }
+  ]
+}

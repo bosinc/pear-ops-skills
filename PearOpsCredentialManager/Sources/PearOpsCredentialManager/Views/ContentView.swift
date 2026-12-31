@@ -70,6 +70,12 @@ private struct CredentialRow: View {
             HStack {
                 Text(profile.displayName).fontWeight(.medium)
                 Spacer()
+                Text(profile.environment.title)
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(profile.environment == .production ? .orange.opacity(0.18) : .blue.opacity(0.16))
+                    .clipShape(Capsule())
                 if profile.session?.isUsable == true {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                 }
@@ -95,6 +101,11 @@ private struct CredentialDetailView: View {
                 LabeledContent("Type", value: profile.provider.title)
                 LabeledContent("Account", value: profile.email)
                 LabeledContent("Environment", value: profile.environment.title)
+                if profile.environment == .production {
+                    Text("Production activity operations are disabled until a separately validated activity configuration is available.")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
+                }
                 LabeledContent("Session", value: profile.sessionState)
                 if let expiry = profile.session?.expiresAt {
                     LabeledContent("Token expiry", value: expiry.formatted(date: .abbreviated, time: .shortened))
@@ -137,6 +148,11 @@ struct CredentialEditorView: View {
                     ForEach(AppEnvironment.allCases) { item in
                         Text(item.title).tag(item)
                     }
+                }
+                if environment == .production {
+                    Text("Production uses fixed HTTPS origins. Attendee activity checks and note changes remain disabled until Production activity configuration is validated.")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
                 }
                 TextField("Work email", text: $email)
                     .textContentType(.username)

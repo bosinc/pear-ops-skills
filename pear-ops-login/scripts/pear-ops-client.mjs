@@ -14,9 +14,15 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const STORE_DIR = path.join(os.homedir(), '.pear-ops-assitant');
-const API_BASE = 'https://release.katana-api.1m.app';
-const WEB_ORIGIN = 'https://release.pear.us';
-const ENVIRONMENT = 'release';
+const DEFAULT_ENVIRONMENT = 'release';
+const API_BASES = {
+  release: 'https://release.katana-api.1m.app',
+  production: 'https://katana-api.1m.app',
+};
+const WEB_ORIGINS = {
+  release: 'https://release.pear.us',
+  production: 'https://pear.us',
+};
 const CHECK_FRESH_MS = 5 * 60 * 1000;
 const KEYCHAIN_SERVICE = 'pear-ops-assitant.release.encryption-key';
 const KEYCHAIN_ACCOUNT = os.userInfo().username;
@@ -178,14 +184,29 @@ function jsonData(payload) {
   return payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload;
 }
 
-async function apiRequest(method, route, token, body) {
+function runtimeEnvironment() {
+  const credentials = decrypt(FILES.credentials);
+  const environment = credentials?.environment ?? DEFAULT_ENVIRONMENT;
+  if (!Object.hasOwn(API_BASES, environment)) fail('Pear Ops environment is invalid.');
+  return environment;
+}
+
+function apiRequestBase(environment) {
+  return API_BASES[environment];
+}
+
+function apiRequest(method, route, token, body) {
+  return apiRequestForEnvironment(runtimeEnvironment(), method, route, token, body);
+}
+
+async function apiRequestForEnvironment(environment, method, route, token, body) {
   if (!route.startsWith('/') || route.startsWith('//') || route.includes('://')) fail('Only approved release API routes are allowed.');
   const headers = {
     accept: 'application/json',
     'accept-language': 'zh-CN,zh;q=0.9',
     from: 'client',
-    origin: WEB_ORIGIN,
-    referer: `${WEB_ORIGIN}/`,
+    origin: WEB_ORIGINS[environment],
+    referer: `${WEB_ORIGINS[environment]}/`,
     timezone: 'Asia/Shanghai',
   };
   if (token) headers.authorization = `Bearer ${token}`;
@@ -194,7 +215,7 @@ async function apiRequest(method, route, token, body) {
   const timeout = setTimeout(() => controller.abort(), 30_000);
   let response;
   try {
-    response = await fetch(`${API_BASE}${route}`, {
+      response = await fetch(`${apiRequestBase(environment)}${route}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -267,16 +288,18 @@ function readHiddenPassword() {
 
 async function login() {
   const credentials = decrypt(FILES.credentials);
+  const environment = credentials?.environment ?? DEFAULT_ENVIRONMENT;
+  if (!Object.hasOwn(API_BASES, environment)) fail('Pear Ops environment is invalid.');
   const existing = decrypt(FILES.session);
   const sameAccount = Boolean(
     credentials?.account && existing?.account && normalizeEmail(credentials.account) === normalizeEmail(existing.account),
   );
-  if (existing && (!sameAccount || existing.environment !== ENVIRONMENT)) invalidateSessionState();
-  if (sameAccount && existing.environment === ENVIRONMENT && isUsableToken(existing.accessToken)) {
+  if (existing && (!sameAccount || existing.environment !== environment)) invalidateSessionState();
+  if (sameAccount && existing.environment === environment && isUsableToken(existing.accessToken)) {
     print({ ok: true, account: existing.account, action: 'already-logged-in' });
     return;
   }
-  if (sameAccount && existing.environment === ENVIRONMENT && existing.refreshToken) {
+  if (sameAccount && existing.environment === environment && existing.refreshToken) {
     const refreshed = await refresh(existing);
     if (refreshed) {
       print({ ok: true, account: refreshed.account, action: 'refreshed' });
@@ -299,7 +322,7 @@ async function login() {
   const data = jsonData(result);
   if (!data || typeof data.token !== 'string' || !isUsableToken(data.token)) fail('Sign-in did not return a usable session.');
   writeEncrypted(FILES.session, {
-    environment: ENVIRONMENT,
+    environment,
     account: normalizeEmail(credentials.account),
     accessToken: data.token,
     refreshToken: typeof data.refreshToken === 'string' ? data.refreshToken : null,
@@ -325,10 +348,10 @@ async function sessionForRead() {
   const credentials = decrypt(FILES.credentials);
   if (
     !session ||
-    session.environment !== ENVIRONMENT ||
+    session.environment !== runtimeEnvironment() ||
     !session.account ||
     !credentials?.account ||
-    credentials.environment !== ENVIRONMENT ||
+    credentials.environment !== runtimeEnvironment() ||
     normalizeEmail(credentials.account) !== normalizeEmail(session.account)
   ) {
     invalidateSessionState();
@@ -340,10 +363,17 @@ async function sessionForRead() {
 }
 
 function activityConfig() {
+  const environment = runtimeEnvironment();
+  if (environment === 'production') fail('PRODUCTION_ACTIVITY_UNSUPPORTED');
   const existing = decrypt(FILES.config);
-  if (existing?.activityId && Array.isArray(existing.productIds) && existing.productIds.length) return existing;
-  writeEncrypted(FILES.config, DEFAULT_CONFIG);
-  return DEFAULT_CONFIG;
+  if (
+    existing?.activityId &&
+    Array.isArray(existing.productIds) &&
+    existing.productIds.length &&
+    (existing.environment ?? 'release') === environment
+  ) return existing;
+  writeEncrypted(FILES.config, { ...DEFAULT_CONFIG, environment });
+  return { ...DEFAULT_CONFIG, environment };
 }
 
 function responseItems(payload) {
@@ -404,7 +434,7 @@ async function check() {
   writeEncrypted(FILES.accessCheck, {
     checkId,
     checkedAt: Date.now(),
-    environment: ENVIRONMENT,
+    environment: runtimeEnvironment(),
     account: session.account,
     activityId: config.activityId,
     tokenFingerprint: tokenFingerprint(session.accessToken),
@@ -415,21 +445,24 @@ async function check() {
 async function setupCredentials(input) {
   const account = normalizeEmail(input.account);
   if (!account || !account.includes('@')) fail('A work account email is required.');
+  const environment = typeof input.environment === 'string' ? input.environment : DEFAULT_ENVIRONMENT;
+  if (!Object.hasOwn(API_BASES, environment)) fail('Pear Ops environment is invalid.');
   keychainKey();
   const rawPassword = readHiddenPassword();
   if (!rawPassword) fail('Password cannot be empty.');
-  writeEncrypted(FILES.credentials, { environment: ENVIRONMENT, account, wirePassword: mixedCaseMd5(rawPassword) });
+  writeEncrypted(FILES.credentials, { environment, account, wirePassword: mixedCaseMd5(rawPassword) });
   invalidateSessionState();
   print({ ok: true, account, action: 'credentials-saved' });
 }
 
 async function configureActivity(input) {
+  if (runtimeEnvironment() === 'production') fail('PRODUCTION_ACTIVITY_UNSUPPORTED');
   const activityId = typeof input.activityId === 'string' ? input.activityId.trim() : '';
   const productIds = Array.isArray(input.productIds) ? input.productIds : [];
   if (!/^[0-9a-f-]{36}$/i.test(activityId) || productIds.length === 0 || productIds.some((id) => !/^[0-9a-f-]{36}$/i.test(id))) {
     fail('Activity configuration is invalid.');
   }
-  writeEncrypted(FILES.config, { activityId, productIds });
+  writeEncrypted(FILES.config, { environment: runtimeEnvironment(), activityId, productIds });
   invalidateSessionState();
   print({ ok: true, action: 'activity-saved' });
 }
@@ -443,7 +476,7 @@ async function authorizeWrite(input) {
   const accessCheck = decrypt(FILES.accessCheck);
   if (
     !accessCheck ||
-    accessCheck.environment !== ENVIRONMENT ||
+    accessCheck.environment !== runtimeEnvironment() ||
     accessCheck.account !== session.account ||
     accessCheck.activityId !== config.activityId ||
     accessCheck.tokenFingerprint !== tokenFingerprint(session.accessToken) ||
@@ -459,7 +492,7 @@ async function authorizeWrite(input) {
   writeEncrypted(FILES.authorization, {
     authorizationId,
     createdAt: Date.now(),
-    environment: ENVIRONMENT,
+    environment: runtimeEnvironment(),
     account: session.account,
     activityId: config.activityId,
     checkId: accessCheck.checkId,
@@ -479,7 +512,7 @@ async function planNote(input) {
   const authorization = decrypt(FILES.authorization);
   if (
     !authorization ||
-    authorization.environment !== ENVIRONMENT ||
+    authorization.environment !== runtimeEnvironment() ||
     authorization.account !== session.account ||
     authorization.activityId !== config.activityId ||
     authorization.requestedScopeHash !== requestedScopeHash(emails, note, replace) ||
@@ -518,7 +551,7 @@ async function planNote(input) {
   writeEncrypted(FILES.pending, {
     planId,
     createdAt: Date.now(),
-    environment: ENVIRONMENT,
+    environment: runtimeEnvironment(),
     account: session.account,
     activityId: config.activityId,
     authorizationId: authorization.authorizationId,
@@ -571,12 +604,12 @@ async function writeNoteLocked(input) {
     !authorization ||
     authorization.authorizationId !== pending.authorizationId ||
     authorization.checkId !== pending.checkId ||
-    authorization.environment !== ENVIRONMENT ||
+    authorization.environment !== runtimeEnvironment() ||
     authorization.account !== session.account ||
     authorization.activityId !== pending.activityId ||
     !accessCheck ||
     accessCheck.checkId !== pending.checkId ||
-    accessCheck.environment !== ENVIRONMENT ||
+    accessCheck.environment !== runtimeEnvironment() ||
     accessCheck.account !== session.account ||
     accessCheck.activityId !== pending.activityId ||
     accessCheck.tokenFingerprint !== tokenFingerprint(session.accessToken) ||
